@@ -4,7 +4,7 @@
 
 - [Chơi từ hai mạng, cấu hình Cloudflare Tunnel và kiểm tra TLS](docs/internet.md)
 - [Chạy LAN, cấu hình firewall và kiểm tra từ máy khác](docs/lan.md)
-- [Báo cáo cuối kỳ IT4062 đến giai đoạn 7 (Word)](docs/Bao-cao-IT4062.docx) và [số liệu đo tải](docs/ket-qua-tai.csv)
+- [Báo cáo cuối kỳ IT4062 đến giai đoạn 10.3 (Word)](docs/Bao-cao-IT4062.docx) và [số liệu đo tải đối chiếu ở giai đoạn 7](docs/ket-qua-tai.csv)
 - [Build, chạy thử và kiểm tra ván](#thử-ván-trên-wsl-2)
 - [Build, chạy và thử nhiều người trong phòng](#chạy-giai-đoạn-4-trên-wsl-2)
 - [Build, chạy và kiểm tra tài khoản](#chạy-giai-đoạn-3-trên-wsl-2)
