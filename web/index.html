@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập · Ma Sói</title>
+  <link rel="icon" href="/assets/moon-pack.svg">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <link rel="stylesheet" href="/css/room.css">
+  <link rel="stylesheet" href="/css/game.css">
+  <script defer src="/js/scene.js"></script>
+  <script defer src="/js/portraits.js"></script>
+  <script defer src="/js/interactions.js"></script>
+  <script defer src="/js/game.js"></script>
+  <script defer src="/js/room.js"></script>
+  <script defer src="/js/auth.js"></script>
+</head>
+<body>
+  <div id="valley" aria-hidden="true"></div>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+        <ellipse cx="11" cy="7" rx="3.3" ry="5" transform="rotate(-11 11 7)"/>
+        <ellipse cx="21" cy="7" rx="3.3" ry="5" transform="rotate(11 21 7)"/>
+        <ellipse cx="5" cy="15" rx="3.2" ry="4.6" transform="rotate(-26 5 15)"/>
+        <ellipse cx="27" cy="15" rx="3.2" ry="4.6" transform="rotate(26 27 15)"/>
+        <path d="M6 25Q6 22 11 17Q16 11 21 17Q30 27 23 29C20 30 18 28 16 28S6 32 6 25"/>
+      </svg>
+      Ma Sói <span>IT4062</span>
+    </div>
+    <div id="status" role="status">Đang kết nối</div>
+    <button id="guide-open" class="outline" aria-label="Cách chơi">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>
+      <span>Cách chơi</span>
+    </button>
+    <div class="user-bar" hidden>
+      <button id="avatar" aria-label="Đổi avatar" title="Đổi avatar"></button>
+      <div class="identity"><b id="player"></b><span id="uid"></span></div>
+      <button id="logout" class="outline" aria-label="Đăng xuất" title="Đăng xuất">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4V20H10M9 12H22M17 7L22 12L17 17"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="login-screen">
+    <aside aria-label="Ma Sói">
+      <img class="mascot" src="/assets/moon-pack.svg" alt="Ma Sói">
+      <p>Đêm xuống, ai là sói?</p>
+    </aside>
+    <section>
+      <form id="account" method="post" novalidate>
+        <div class="form-title"><span aria-hidden="true"></span><h1>Đăng nhập</h1><span aria-hidden="true"></span></div>
+        <p id="intro">Chào mừng bạn trở lại ngôi làng!</p>
+        <label for="username">Tên tài khoản</label>
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/></svg>
+          <input id="username" name="username" autocomplete="username" placeholder="Nhập tên tài khoản" maxlength="24" autocapitalize="none" required>
+        </div>
+        <small id="name-help" hidden>3–24 ký tự, gồm chữ cái A–Z, a–z, số hoặc dấu gạch dưới.</small>
+        <label for="password">Mật khẩu</label>
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 4v3"/></svg>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required>
+          <button id="reveal" type="button" aria-label="Hiện mật khẩu" aria-pressed="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M3 3l18 18"/></svg>
+          </button>
+        </div>
+        <div id="again" hidden>
+          <label for="confirm">Xác nhận mật khẩu</label>
+          <div class="field">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 4v3"/></svg>
+            <input id="confirm" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu">
+          </div>
+        </div>
+        <button class="primary" id="submit" disabled>
+          <span>Đăng nhập</span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </button>
+        <div class="switch"><span>Chưa có tài khoản?</span><button type="button" id="mode">Đăng ký</button></div>
+      </form>
+      <div id="feedback" role="status" aria-live="polite"></div>
+      <button id="retry" hidden>Kết nối lại</button>
+    </section>
+  </main>
+  <div id="profile" hidden>
+    <div id="notice" role="status"></div>
+    <div id="lobby">
+      <div class="village">
+        <div>
+          <h2>Sảnh làng</h2>
+          <p>5–10 người chơi và một quản trò</p>
+          <button id="create" class="solid"><span aria-hidden="true">＋</span>Tạo phòng</button>
+        </div>
+        <div id="friends" aria-hidden="true"></div>
+      </div>
+      <div id="invites" aria-live="polite"></div>
+      <div class="surface directory">
+        <div class="room-tools">
+          <h2>Phòng đang mở <span id="total"></span></h2>
+          <form id="join">
+            <input id="code" placeholder="Mã phòng" aria-label="Mã phòng" maxlength="4" autocomplete="off" required>
+            <button class="outline">Vào bằng mã</button>
+          </form>
+        </div>
+        <div id="rooms"></div>
+      </div>
+    </div>
+    <div id="waiting" hidden>
+      <div class="room-banner">
+        <div class="host-emblem" aria-hidden="true"></div>
+        <div class="room-info">
+          <h2>Phòng <span id="room-code"></span></h2>
+          <p>Quản trò · <b id="host"></b></p>
+        </div>
+        <button id="copy" class="outline" aria-label="Sao chép mã" title="Sao chép mã">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16Q3 16 3 13V6Q3 3 6 3H13Q16 3 16 5"/></svg>
+        </button>
+        <button id="open-rules" class="outline" aria-haspopup="dialog">Luật phòng</button>
+        <button id="leave" class="outline"></button>
+        <button id="start" class="solid" hidden>Bắt đầu ván</button>
+        <button id="stop" class="outline" hidden>Hủy ván</button>
+      </div>
+      <div class="columns">
+        <div class="surface seating">
+          <div id="phase" hidden>
+            <div class="celestial" aria-hidden="true"></div>
+            <div class="phase-title">
+              <small id="round"></small>
+              <h2 id="phase-name" aria-live="polite"></h2>
+            </div>
+            <div id="clock" role="timer" aria-label="Thời gian còn lại"></div>
+            <div id="progress"></div>
+          </div>
+          <div id="outcome" role="status" hidden>
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M17 15H5Q5 34 23 34M47 15H59Q59 34 41 34" stroke="currentColor" stroke-width="5" fill="none"/>
+              <path fill="currentColor" d="M15 9H49Q49 38 35 42V50H43L47 56H17L21 50H29V42Q15 38 15 9"/>
+              <path fill="#47345d" d="M32 14L35 21L43 22L37 27L39 34L32 30L25 34L27 27L21 22L29 21Z"/>
+            </svg>
+            <div><h2 id="winner"></h2><div id="reason"></div></div>
+          </div>
+          <div id="private" hidden>
+            <div id="role-art" aria-hidden="true"></div>
+            <div class="role-info">
+              <small id="role-label">Vai của bạn</small>
+              <b id="role"></b>
+              <span id="allies"></span>
+              <div id="hint"></div>
+            </div>
+            <button id="privacy" class="outline">Ẩn vai</button>
+          </div>
+          <div id="pack" hidden aria-live="polite"></div>
+          <div id="choice-controls" hidden>
+            <button id="heal" class="solid" hidden></button>
+            <span id="choice" role="status"></span>
+            <button id="cancel-pick" class="outline" hidden>Hủy chọn</button>
+          </div>
+          <div id="night-result" role="status" hidden></div>
+          <div id="vote-result" role="status" hidden></div>
+          <details id="checks" hidden>
+            <summary></summary>
+            <div></div>
+          </details>
+          <div class="roster-title">
+            <h2>Người chơi <span id="count"></span></h2>
+            <span id="alive"></span>
+            <button class="jump" id="to-chat">Trò chuyện</button>
+          </div>
+          <div id="room-rules"></div>
+          <div id="skip-panel" hidden>
+            <div><b>Rút ngắn thảo luận</b><small id="skip-count" aria-live="polite"></small></div>
+            <button class="outline" id="skip" aria-pressed="false">Bỏ qua thảo luận</button>
+          </div>
+          <div id="ballot" hidden>
+            <div><strong id="threshold"></strong><span id="participation"></span></div>
+            <span id="vote-alert" role="status"></span>
+          </div>
+          <div id="seats"></div>
+          <details id="journal" hidden>
+            <summary>Nhật ký ván đấu</summary>
+            <div></div>
+          </details>
+          <details id="history" hidden>
+            <summary>Lịch sử bỏ phiếu</summary>
+            <div></div>
+          </details>
+          <p id="minimum"></p>
+          <form id="invite">
+            <input id="target" placeholder="Tên tài khoản đang online" aria-label="Tên người muốn mời" maxlength="24" autocomplete="off" required>
+            <button class="solid">Mời bạn</button>
+          </form>
+        </div>
+        <div class="surface chat">
+          <div class="chat-head">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11Q20 19 12 19H9L4 22L5 16Q2 14 2 10Q2 3 11 3Q20 3 20 11Z"/><path d="M7 11H7.2M11 11H11.2M15 11H15.2"/></svg>
+            <h2 id="chat-title">Trò chuyện</h2>
+            <button class="jump" id="to-board">Về bàn</button>
+          </div>
+          <div id="chat-tabs" hidden>
+            <button class="outline" id="village-tab">Chat làng</button>
+            <button class="outline" id="dead-tab">Người chết</button>
+          </div>
+          <div id="messages" role="log" aria-label="Tin nhắn trong phòng"></div>
+          <form id="chat">
+            <input id="text" aria-label="Tin nhắn" placeholder="Nhập tin nhắn…" autocomplete="off" required>
+            <button class="solid">Gửi</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <dialog id="note-dialog" aria-labelledby="note-title">
+      <h2 id="note-title"></h2>
+      <p>Chỉ bạn thấy ghi chú này trong tab hiện tại. Đây là nhận định cá nhân.</p>
+      <div id="note-options"></div>
+      <div class="dialog-actions"><button id="note-close" class="outline">Đóng</button></div>
+    </dialog>
+    <dialog id="rules" aria-labelledby="rules-title">
+      <h2 id="rules-title">Luật phòng</h2>
+      <p id="rules-help"></p>
+      <label class="reveal-setting">Công khai vai khi chết
+        <input type="checkbox" id="reveal-death" role="switch">
+      </label>
+      <label class="reveal-setting">Chat riêng người chết
+        <input type="checkbox" id="dead-chat" role="switch">
+      </label>
+      <label class="reveal-setting">Bỏ qua thảo luận (75%)
+        <input type="checkbox" id="allow-skip" role="switch">
+      </label>
+      <div class="timings">
+        <label>Ban đêm<select id="time-night"></select></label>
+        <label>Phù Thủy<select id="time-witch"></select></label>
+        <label>Thảo luận<select id="time-discuss"></select></label>
+        <label>Bỏ phiếu<select id="time-vote"></select></label>
+      </div>
+      <p><b>Bỏ phiếu công khai</b> · Chỉ treo cổ người dẫn đầu duy nhất đạt ít nhất một nửa số người sống, làm tròn xuống và tối thiểu 2 phiếu. Được chat, đổi hoặc rút phiếu đến hết giờ.</p>
+      <div class="dialog-actions">
+        <button id="close-rules" class="outline">Đóng</button>
+        <button id="save-rules" class="solid">Lưu thiết lập</button>
+      </div>
+    </dialog>
+    <dialog id="confirm-action">
+      <h2 id="question"></h2>
+      <form method="dialog">
+        <button value="cancel" class="outline" autofocus>Hủy</button>
+        <button id="accept" value="accept" class="solid">Xác nhận</button>
+      </form>
+    </dialog>
+    <dialog id="closet" aria-labelledby="closet-title">
+      <h2 id="closet-title">Chọn avatar</h2>
+      <p>Avatar chỉ để nhận diện người chơi, không liên quan đến vai.</p>
+      <div id="gallery"></div>
+      <div class="dialog-actions">
+        <button id="discard" class="outline">Hủy</button>
+        <button id="save-look" class="solid">Lưu avatar</button>
+      </div>
+    </dialog>
+  </div>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="guide-title"><h2 id="guide-title">Cách chơi Ma Sói</h2>
+      <button aria-label="Đóng hướng dẫn" class="outline">×</button>
+    </div>
+    <p>Quản trò tạo phòng, mời 5–10 người và bắt đầu ván. Mỗi người nhận một vai bí mật.</p>
+    <div id="role-list">
+      <div data-sign="WEREWOLF"><div><b>Ma Sói</b>Nhắn riêng và chọn con mồi cùng bầy. Hòa phiếu thì không cắn.</div></div>
+      <div data-sign="VILLAGER"><div><b>Dân Làng</b>Lắng nghe, suy luận và bỏ phiếu tìm Sói vào ban ngày.</div></div>
+      <div data-sign="SEER"><div><b>Tiên Tri</b>Soi một người khác mỗi đêm. Chỉ bạn thấy kết quả.</div></div>
+      <div data-sign="WITCH"><div><b>Phù Thủy</b>Một bình cứu và một bình độc cho cả ván. Dùng tối đa một bình mỗi đêm.</div></div>
+      <div data-sign="GUARD"><div><b>Bảo Vệ</b>Chặn một cú cắn. Có thể tự bảo vệ, không chọn cùng người hai đêm liền.</div></div>
+    </div>
+    <p><b>Ban ngày</b> · Chat và bỏ phiếu công khai. Các số dưới avatar là ghế đã bầu cho người đó. Đổi hoặc rút phiếu trước khi hết giờ. Cần dẫn đầu duy nhất và đủ nửa số người sống làm tròn xuống, tối thiểu 2 phiếu. Quản trò chọn có lộ vai khi chết hay không trước ván.</p>
+    <p><b>Thảo luận</b> · Nếu phòng cho phép, đủ 75% người sống đồng ý sẽ mở bỏ phiếu ngay. Bạn có thể rút ý kiến trước khi đủ ngưỡng. Nhấn bút chì trên một ghế để ghi chú riêng. Mở nhật ký dưới bàn để xem lại sự kiện.</p>
+    <p><b>Khi đã chết</b> · Bạn vẫn đọc được chat làng. Nếu quản trò bật chat riêng người chết, hãy chọn thẻ Người chết để trò chuyện với những người đã bị loại.</p>
+    <p><b>Chiến thắng</b> · Làng thắng khi hết Sói. Sói thắng khi số Sói bằng hoặc nhiều hơn số người phe Làng còn sống. Nếu không ai sống thì hòa.</p>
+  </dialog>
+</body>
+</html>
