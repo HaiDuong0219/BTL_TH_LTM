@@ -45,8 +45,8 @@ Bài tập lớn cuối kỳ môn **Lập trình mạng IT4062** tập trung và
 
 | Ban đêm | Sau khi bị loại |
 |---|---|
-| [![Hai Sói cùng chọn một mục tiêu](docs/images/bay-soi.png)](docs/images/bay-soi.png) | [![Người đã chết chuyển giữa chat làng và kênh riêng](docs/images/chat-nguoi-chet.png)](docs/images/chat-nguoi-chet.png) |
-| Sói sống thấy mục tiêu của đồng đội. | Người chết đọc được chat làng và nhắn riêng với nhau. |
+| [![Hai Sói chia phiếu cho ghế 01 và 02](docs/images/bay-soi.png)](docs/images/bay-soi.png) | [![Người đã chết chuyển giữa chat làng và kênh riêng](docs/images/chat-nguoi-chet.png)](docs/images/chat-nguoi-chet.png) |
+| Hai Sói thấy cảnh báo khi đang hòa phiếu. | Người chết đọc được chat làng và nhắn riêng với nhau. |
 
 [Ảnh giao diện ở chiều rộng 390 px](docs/images/di-dong.png)
 
@@ -100,11 +100,13 @@ Phòng 5–6 người có một Sói, phòng 7–10 người có hai Sói. Mỗi
 
 | Vai | Quyền và giới hạn |
 |---|---|
-| Ma Sói | Chọn người ngoài bầy. Nếu hòa ở số phiếu cao nhất hoặc không chọn, không ai bị cắn. |
+| Ma Sói | Chọn một người còn sống ngoài bầy. Khi hòa, máy chủ chọn ngẫu nhiên một trong các mục tiêu dẫn đầu. Nếu không có phiếu thì không ai bị cắn. |
 | Dân Làng | Thảo luận, đối chiếu lời khai và bỏ phiếu. |
 | Tiên Tri | Soi một người khác mỗi đêm và nhận kết quả riêng. |
 | Phù Thủy | Có một bình cứu và một bình độc cho cả ván. Dùng tối đa một bình mỗi đêm. |
 | Bảo Vệ | Chặn cú cắn, được tự bảo vệ và không chọn cùng mục tiêu hai đêm liên tiếp. |
+
+**Ví dụ hòa phiếu ban đêm.** Nếu hai Sói lần lượt chọn ghế 03 và 06, mỗi ghế có 50% cơ hội trở thành mục tiêu. Máy chủ chỉ chọn một lần khi hết giờ. Nếu Bảo Vệ chặn đúng mục tiêu hoặc Phù Thủy cứu người đó, Sói không chuyển sang cắn ghế còn lại.
 
 **Một vòng mặc định** đi qua đêm (30 giây), lượt Phù Thủy (12 giây), bình minh (4 giây), thảo luận (60 giây), bỏ phiếu (30 giây) và tổng kết (4 giây).
 
@@ -180,26 +182,26 @@ make test-load           # Đo tải riêng, ghi build/load.csv
 
 ## 12. Kết quả kiểm thử và đo tải
 
-Bản mã nguồn [b8a0d4b](https://github.com/HaiDuong0219/BTL_TH_LTM/tree/b8a0d4b97a563c71f8d4b51eb4a922b1d674f90e) đạt **89/89 nhóm kiểm thử** trên WSL 2. Máy chủ và client đo tải chạy trên cùng máy qua `127.0.0.1`.
+Bản mã nguồn [033d52b](https://github.com/HaiDuong0219/BTL_TH_LTM/tree/033d52ba321a9b2be7c39b96d95d005ed63df9aa) đạt **90/90 nhóm kiểm thử** trên WSL 2. Máy chủ và client đo tải chạy trên cùng máy qua `127.0.0.1`.
 
 | Nhóm | Đạt |
 |---|---:|
 | Mạng, HTTP và WebSocket | 17/17 |
 | Tài khoản và phòng | 16/16 |
 | Vòng đời ván | 10/10 |
-| Hành động đêm và biểu quyết | 28/28 |
+| Hành động đêm và biểu quyết | 29/29 |
 | Avatar và tích hợp nhiều phòng | 7/7 |
 | LAN và Internet | 11/11 |
 
 | Lệnh | Kết nối | Phản hồi đã kiểm tra | Lệnh/giây | P95 (ms) | P99 (ms) |
 |---|---:|---:|---:|---:|---:|
-| echo | 1 | 30 | 8.694,9 | 0,157 | 0,191 |
-| echo | 32 | 960 | 51.787,9 | 0,322 | 0,389 |
-| echo | 64 | 1.920 | 51.313,7 | 0,513 | 0,623 |
-| echo | 128 | 3.840 | 54.044,3 | 0,827 | 0,964 |
-| state.get | 66 | 231.528 | 23.152,2 | 2,097 | 2,560 |
+| echo | 1 | 30 | 9.797,5 | 0,146 | 0,169 |
+| echo | 32 | 960 | 57.878,2 | 0,200 | 0,539 |
+| echo | 64 | 1.920 | 62.690,6 | 0,340 | 0,374 |
+| echo | 128 | 3.840 | 63.171,4 | 0,693 | 0,773 |
+| state.get | 66 | 231.792 | 23.174,7 | 2,102 | 2,562 |
 
-Với sáu phòng đầy, 66 kết nối hoàn thành 231.528 lệnh đồng bộ trong khoảng 10 giây. 95% số lệnh hoàn thành trong 2,097 ms hoặc ít hơn. Mốc 128 kết nối thuộc bài thử echo. Phép đo cục bộ chưa phản ánh độ trễ Internet hoặc thời gian trình duyệt vẽ giao diện.
+Với sáu phòng đầy, 66 kết nối hoàn thành 231.792 lệnh đồng bộ trong khoảng 10 giây. 95% số lệnh hoàn thành trong 2,102 ms hoặc ít hơn. Mốc 128 kết nối thuộc bài thử echo. Phép đo cục bộ chưa phản ánh độ trễ Internet hoặc thời gian trình duyệt vẽ giao diện.
 
 ## 13. Tài liệu kỹ thuật và báo cáo
 

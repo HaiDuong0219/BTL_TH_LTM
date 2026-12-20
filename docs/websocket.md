@@ -136,7 +136,7 @@ Web lấy `gameId`, `phaseId` và `self.actions` từ `game.state` mới nhất.
 
 | Pha | Lệnh trong `action` | Phạm vi |
 |---|---|---|
-| `NIGHT` | `WOLF_PICK` | Sói chọn một người còn sống ngoài bầy. |
+| `NIGHT` | `WOLF_PICK` | Sói chọn một người còn sống ngoài bầy. Hòa phiếu thì máy chủ chọn ngẫu nhiên giữa các mục tiêu dẫn đầu khi hết giờ. |
 | `NIGHT` | `SEER_CHECK` | Tiên Tri soi một người khác còn sống. |
 | `NIGHT` | `GUARD` | Bảo Vệ chọn người còn sống, có thể tự chọn, trừ mục tiêu đêm liền trước. |
 | `WITCH` | `HEAL` | Phù Thủy còn bình cứu chỉ được chọn `self.victimId`. |
@@ -148,6 +148,8 @@ Server lấy người gửi từ phiên, kiểm tra ván, pha và thời hạn r
 Lệnh thành công trả `ok` với `{"accepted":true}` rồi gửi riêng `game.state` cho người gửi. `self.choice` chứa `action` và `targetId` cho đến khi hủy hoặc chốt. Khi qua pha, chỉ Tiên Tri nhận `self.checks` (tối đa 32 kết quả), chỉ Bảo Vệ nhận `self.lastGuardId` nếu có. Chỉ Phù Thủy có `self.healLeft` và `self.poisonLeft`. `self.victimId` chỉ tồn tại trong `WITCH` khi Phù Thủy sống, còn bình cứu và có người cần cứu.
 
 Khi tới `DAWN`, server cập nhật `players[].alive` và công bố `data.deaths` là mảng ID theo số ghế, có thể rỗng. Giữ mảng này tới hết `RESOLVE` để người đăng nhập lại thấy kết quả. Không kèm vai, nguyên nhân hay thứ tự hành động.
+
+Khi chốt `NIGHT`, nếu không có phiếu hợp lệ thì không có cú cắn. Với tỷ số 1–1, mỗi mục tiêu có xác suất 50%. Máy chủ chốt một lần trước khi xét Bảo Vệ. Chặn hoặc cứu thành công không làm Sói đổi mục tiêu. `state.get` và nối lại chỉ đọc kết quả đã chốt. Quy tắc `TIE` của `game.vote` ban ngày vẫn giữ nguyên.
 
 ### Kênh Sói
 

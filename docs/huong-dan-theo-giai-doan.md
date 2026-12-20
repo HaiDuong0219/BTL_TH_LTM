@@ -277,13 +277,15 @@ make demo-night PORT=9090
 
 | Vai | Thao tác và kết quả |
 |---|---|
-| Ma Sói | Bấm **Cắn** một người ngoài bầy. Hòa phiếu cao nhất hoặc không có phiếu thì không cắn. Kênh Sói chỉ dành cho Sói sống trong hai pha đêm. |
+| Ma Sói | Bấm **Cắn** một người ngoài bầy. Nếu hòa, máy chủ chọn ngẫu nhiên một trong các mục tiêu dẫn đầu. Không có phiếu thì không cắn. Kênh Sói chỉ dành cho Sói sống trong hai pha đêm. |
 | Tiên Tri | Bấm **Soi** một người khác. Khi chuyển sang lượt Phù Thủy, mở **Kết quả soi** để xem vai chính xác. Giữ tối đa 32 kết quả gần nhất trong ván. |
 | Bảo Vệ | Có thể tự bảo vệ. Không chọn cùng người hai đêm liên tiếp. Chỉ chặn đòn cắn. |
 | Phù Thủy | Bấm **Cứu** nếu còn bình và có nạn nhân, kể cả bản thân. Hoặc bấm **Đầu độc** trên ghế người khác. Mỗi loại một bình trong ván, tối đa một bình mỗi đêm. Đổi lựa chọn không làm mất bình. |
 | Dân Làng | Chờ bình minh, tham gia chat công khai khi thảo luận và bỏ phiếu nếu còn sống. |
 
 [Client mẫu](../tests/demo_game.py) dùng đúng giao thức của người chơi. Sói chọn ghế hợp lệ đầu tiên và báo đồng đội. Tiên Tri soi ghế khác đầu tiên, Bảo Vệ chọn ghế khác hợp lệ cuối cùng, Phù Thủy cứu khi có thể và không tự dùng độc. Vì vậy đêm đầu có thể không ai chết. Có thể dùng `MASOI_FAST=1 make demo-night PORT=9090` để chạy nhanh nếu chỉ muốn quan sát.
+
+**Kiểm tra hòa phiếu Sói.** Chạy `make test-night` hoặc mở `make run PORT=9090` với một quản trò và bảy người chơi. Hai Sói chọn hai Dân Làng khác nhau và giữ nguyên đến hết đêm. Bảo Vệ và Phù Thủy bỏ lượt. Phù Thủy sẽ thấy một trong hai người là nạn nhân và bình minh chỉ người đó chết. Nếu thử lại với một mục tiêu được bảo vệ, cú cắn có thể bị chặn hoàn toàn. Máy chủ không bốc thăm lại.
 
 ## Giai đoạn 5.4 · Thử bỏ phiếu với hai tab
 
@@ -323,7 +325,7 @@ make test
 
 Chạy `make test-vote` để kiểm tra giai đoạn 5.4 và 10.1–10.2, gồm 6 nhóm [kiểm thử C](../tests/test_vote.c) và 9 nhóm [kiểm thử WebSocket](../tests/test_vote.py) với ba ván cùng hoạt động.
 
-Các bài test tự mở server tạm. `make test-night` chạy 5 nhóm [kiểm thử luật đêm bằng C](../tests/test_night.c) và 8 nhóm [kiểm thử qua WebSocket](../tests/test_night.py) qua hai đêm. `make test-game` chạy 4 nhóm [kiểm thử C](../tests/test_game.c) dùng thời điểm giả lập và 6 nhóm [kiểm thử WebSocket](../tests/test_game.py) chạy hết một vòng nhanh thực tế. `make test` chạy lại 89 nhóm, bao gồm 3 nhóm LAN và 8 nhóm kiểm tra kết nối và lưu tài khoản Internet. Phép đo tải chạy riêng bằng `make test-load`.
+Các bài test tự mở server tạm. `make test-night` chạy 5 nhóm [kiểm thử luật đêm bằng C](../tests/test_night.c) và 9 nhóm [kiểm thử qua WebSocket](../tests/test_night.py) qua hai ván. `make test-game` chạy 4 nhóm [kiểm thử C](../tests/test_game.c) dùng thời điểm giả lập và 6 nhóm [kiểm thử WebSocket](../tests/test_game.py) chạy hết một vòng nhanh thực tế. `make test` chạy lại 90 nhóm, bao gồm 3 nhóm LAN và 8 nhóm kiểm tra kết nối và lưu tài khoản Internet. Phép đo tải chạy riêng bằng `make test-load`.
 
 [vote.c](../server/game/vote.c) nhận, đổi, rút và kiểm phiếu. `game_winner()` trong [game.c](../server/game/game.c) xét kết quả sau đêm và sau bỏ phiếu.
 
@@ -494,7 +496,7 @@ Chờ 6 client mẫu sẵn sàng. Mở [localhost:9090](http://localhost:9090/) 
 5. Mở **Nhật ký ván đấu** dưới các ghế. Đối chiếu đêm, bình minh, bỏ qua thảo luận và kết quả treo cổ với **Lịch sử bỏ phiếu**. Chơi lại khi tắt công khai vai để kiểm tra nhật ký ẩn vai. Thử tắt hai công tắc mới, kiểm tra không có nút bỏ qua hoặc kênh người chết.
 6. Dừng demo bằng Ctrl+C. Dùng `make run PORT=9090` và cùng bảy người chơi thật để thử phối hợp Sói. Trong pha đêm, hai Sói chọn khác người, sau đó cùng chọn một người, thử hủy và **Ẩn vai**. Chỉ Sói sống thấy bảng mục tiêu. Có thể dùng `make online` để mời bạn bè qua Internet. Nếu server cũ đang chạy, dừng và chạy lại, sau đó tải lại trang.
 
-`make -j4 test-interactions` chạy 38 nhóm kiểm thử luật ván, hành động đêm, biểu quyết và quyền riêng tư. `make -j4 test` chạy toàn bộ dự án. Các bài kiểm thử dùng server tạm và không cần mở demo trước.
+`make -j4 test-interactions` chạy 39 nhóm kiểm thử luật ván, hành động đêm, biểu quyết và quyền riêng tư. `make -j4 test` chạy toàn bộ dự án. Các bài kiểm thử dùng server tạm và không cần mở demo trước.
 
 | Người còn sống | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
