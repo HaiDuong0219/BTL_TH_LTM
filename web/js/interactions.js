@@ -31,7 +31,7 @@ const interactions = (() => {
     const different = targets.size > 1;
     const ready = !different && picks.every(p => p.targetId);
     box.dataset.ready = ready;
-    line(box, different ? "Chưa thống nhất · Hòa thì không cắn" :
+    line(box, different ? "Đang hòa · Hết giờ sẽ chọn ngẫu nhiên 1 trong 2 mục tiêu" :
       ready ? "Đã thống nhất mục tiêu" : "Bầy Sói · Đang chọn mục tiêu", "strong");
     for (const p of picks)
       line(box, (p.id === self.id ? "Bạn" : display(p.id)) + " → " + display(p.targetId));

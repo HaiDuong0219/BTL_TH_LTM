@@ -179,7 +179,7 @@ const gameUI = (() => {
         self.healLeft ? "Không có ai cần cứu. " : "";
       return heal + (self.poisonLeft ? "Chọn một ghế để dùng độc. Mỗi đêm chỉ dùng một bình." : "");
     }
-    if (self.actions.includes("WOLF_PICK")) return "Chọn con mồi cùng bầy. Hòa phiếu thì không cắn.";
+    if (self.actions.includes("WOLF_PICK")) return "Chọn con mồi cùng bầy. Nếu hòa, máy chủ chọn ngẫu nhiên một mục tiêu dẫn đầu.";
     if (self.actions.includes("SEER_CHECK")) return "Chọn một người để soi. Kết quả hiện khi hết pha Ban đêm.";
     if (self.actions.includes("GUARD")) return self.lastGuardId ?
       "Chọn người bảo vệ. Đêm trước bạn đã chọn " + playerName(self.lastGuardId) + "." :

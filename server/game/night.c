@@ -1,4 +1,5 @@
 #include "night.h"
+#include <sodium.h>
 #include <string.h>
 
 const char *night_action_name(Action action)
@@ -86,16 +87,21 @@ void night_lock(Game *game)
         p->target_id = 0;
     }
 
-    int highest = 0;
-    int64_t victim = 0;
+    // Chỉ bốc thăm giữa các mục tiêu cùng dẫn đầu và có phiếu.
+    int highest = 0, count = 0;
+    int64_t leaders[ROOM_SEATS];
     for (int i = 0; i < ROOM_SEATS; i++) {
+        if (!votes[i])
+            continue;
         if (votes[i] > highest) {
             highest = votes[i];
-            victim = game->players[i].id;
-        } else if (votes[i] == highest) {
-            victim = 0;
+            count = 0;
         }
+        if (votes[i] == highest)
+            leaders[count++] = game->players[i].id;
     }
+    // Bảo Vệ chặn mục tiêu đã chốt, không bốc lại người khác.
+    int64_t victim = count ? leaders[randombytes_uniform(count)] : 0;
     game->victim_id = victim == game->last_guard_id ? 0 : victim;
 }
 

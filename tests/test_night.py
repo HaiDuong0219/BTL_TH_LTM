@@ -194,6 +194,27 @@ def main():
         assert views(sockets, "DAWN", 9)[0]["deaths"] == [ids[seer]]
         print("PASS: stale chat isolation, dead wolves excluded and round two restrictions")
 
+        # Ván mới, hai Sói chia phiếu cho hai Dân Làng. Không ai bảo vệ hay dùng bình.
+        command(host, "game.stop")
+        state(sockets, code, list(range(1, 8)))
+        game_id = command(host, "game.start")["gameId"]
+        states = views(sockets, "NIGHT", 1)
+        roles = [s["self"].get("role") for s in states]
+        w1, w2 = [i for i, role in enumerate(roles) if role == "WEREWOLF"]
+        first, second = [i for i, role in enumerate(roles) if role == "VILLAGER"]
+        witch = roles.index("WITCH")
+        act(w1, 1, "WOLF_PICK", first)
+        act(w2, 1, "WOLF_PICK", second)
+        states = views(sockets, "WITCH", 2)
+        victim = states[witch]["self"]["victimId"]
+        assert victim in (ids[first], ids[second])
+        command(sockets[witch], "state.get")
+        assert event(sockets[witch], "game.state")["self"]["victimId"] == victim
+        dawn = views(sockets, "DAWN", 3)[0]
+        assert dawn["deaths"] == [victim]
+        assert [p["id"] for p in dawn["players"] if not p["alive"]] == [victim]
+        print("PASS: tied wolf picks select one victim, stable through resync and dawn")
+
 
 if __name__ == "__main__":
     main()

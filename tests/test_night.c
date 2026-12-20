@@ -1,4 +1,5 @@
 #include "game/night.h"
+#include <sodium.h>
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -38,14 +39,35 @@ static void test_choices(void)
     assert(!night_choose(&g, 3, "SEER_CHECK", 1));
     assert(!night_choose(&g, 3, "CANCEL", 0));
     assert(game_advance(&g, 30000));
-    assert(!g.victim_id && !g.check_count);
-    invalid(&g, 5, "HEAL", 6, "FORBIDDEN");
-    assert(game_advance(&g, 42000) && !g.players[5].death_round && !g.players[6].death_round);
-    puts("PASS: role permissions, change, cancellation and tied wolf picks");
+    int victim = g.victim_id;
+    assert((victim == 6 || victim == 7) && !g.check_count);
+    invalid(&g, 5, "HEAL", victim == 6 ? 7 : 6, "INVALID_TARGET");
+    assert(!night_choose(&g, 5, "HEAL", victim));
+    assert(game_advance(&g, 42000) && g.heal_used);
+    assert(!g.players[5].death_round && !g.players[6].death_round);
+
+    g = setup();
+    assert(!night_choose(&g, 1, "WOLF_PICK", 6));
+    assert(!night_choose(&g, 1, "CANCEL", 0));
+    assert(game_advance(&g, 30000) && !g.victim_id);
+    puts("PASS: role permissions, changes, healing the chosen target and no wolf votes");
 }
 
 static void test_guard(void)
 {
+    // Một trong hai mục tiêu được bảo vệ. Kết quả phải là chặn được hoặc cắn ghế 7.
+    int blocked = 0;
+    for (int i = 0; i < 256; i++) {
+        Game tie = setup();
+        assert(!night_choose(&tie, 1, "WOLF_PICK", 6));
+        assert(!night_choose(&tie, 2, "WOLF_PICK", 7));
+        assert(!night_choose(&tie, 4, "GUARD", 6));
+        assert(game_advance(&tie, 30000));
+        assert(tie.victim_id == 0 || tie.victim_id == 7);
+        blocked += tie.victim_id == 0;
+        assert(game_advance(&tie, 42000) && !tie.players[5].death_round);
+    }
+    assert(blocked > 0 && blocked < 256);
     Game g = setup();
     assert(!night_choose(&g, 1, "WOLF_PICK", 4));
     assert(!night_choose(&g, 4, "GUARD", 4));
@@ -123,6 +145,7 @@ static void test_catchup(void)
 
 int main(void)
 {
+    assert(sodium_init() >= 0);
     test_choices();
     test_guard();
     test_potions();
